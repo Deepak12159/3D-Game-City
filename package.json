@@ -1,0 +1,19 @@
+{
+  "name": "turbo-whack-city",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Arcade 3D low-poly driving game with Three.js, cannon-es ragdoll physics, and Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

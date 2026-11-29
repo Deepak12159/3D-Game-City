@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Turbo Whack City — 3D Arcade Driving</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Mobile Touch Controls (hidden on desktop) -->
+      <div id="touch-controls" class="touch-controls hidden">
+
+        <!-- Left side: virtual joystick -->
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <!-- Right side: action buttons -->
+        <div class="action-zone">
+          <div class="action-row-top">
+            <button id="btn-cam-touch" class="touch-btn btn-secondary" aria-label="Camera">📷</button>
+            <button id="btn-reset-touch" class="touch-btn btn-secondary" aria-label="Reset">↺</button>
+          </div>
+          <div class="action-row-main">
+            <button id="btn-boost-touch" class="touch-btn btn-boost" aria-label="Boost">⚡</button>
+            <button id="btn-brake-touch" class="touch-btn btn-brake" aria-label="Handbrake">🛑</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Floating Hit Popups -->
+      <div id="popup-layer" class="popup-layer"></div>
+      <div id="streak-banner" class="streak-banner hidden"></div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top-left">
+          <div class="stat-card score-card">
+            <div class="stat-label">SCORE</div>
+            <div id="hud-score" class="stat-value">0</div>
+          </div>
+          <div id="hud-combo-wrap" class="combo-card hidden">
+            <div class="combo-top">
+              <span id="hud-combo" class="combo-multiplier">x2</span>
+              <span class="combo-label">COMBO!</span>
+            </div>
+            <div class="combo-bar-track">
+              <div id="hud-combo-bar" class="combo-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-top-center">
+          <div id="timer-card" class="stat-card timer-card">
+            <div class="stat-label">TIME LEFT</div>
+            <div id="hud-timer" class="stat-value">02:00</div>
+          </div>
+          <div id="hud-tod" class="tod-badge">DAY</div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="stat-card hits-card">
+            <div class="stat-label">WHACKS</div>
+            <div id="hud-hits" class="stat-value">0</div>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)">🔊</button>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div class="minimap-card">
+            <canvas id="minimap" width="128" height="128"></canvas>
+          </div>
+        </div>
+
+        <div class="hud-bottom-right">
+          <div class="speedo-card">
+            <div class="speedo-main">
+              <span id="hud-speed" class="speedo-num">0</span>
+              <span class="speedo-unit">KM/H</span>
+            </div>
+            <div class="speedo-bar-track">
+              <div id="hud-speed-bar" class="speedo-bar-fill"></div>
+            </div>
+            <div class="speedo-meta">
+              <span id="hud-boost-badge" class="badge badge-boost">SHIFT: BOOST</span>
+              <span id="hud-cam-badge" class="badge badge-cam">C: CHASE CAM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="main-menu" class="overlay">
+        <div class="menu-panel">
+          <div class="menu-tag">LOW-POLY ARCADE DRIVING</div>
+          <h1 class="menu-title">TURBO WHACK CITY</h1>
+          <p class="menu-subtitle">
+            Tear through the streets, chain ragdoll combos, and rack up the highest score in 2 minutes!
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="kbd-row"><kbd>W A S D</kbd><span class="kbd-sep">/</span><kbd>Arrows</kbd></div>
+              <span>Drive &amp; Steer</span>
+            </div>
+            <div class="control-item"><kbd>Space</kbd><span>Handbrake / Drift</span></div>
+            <div class="control-item"><kbd>Shift</kbd><span>Turbo Boost</span></div>
+            <div class="control-item"><kbd>C</kbd><span>Chase / Hood View</span></div>
+            <div class="control-item"><kbd>R</kbd><span>Reset Car Upright</span></div>
+            <div class="control-item"><kbd>M</kbd><span>Mute / Unmute Sound</span></div>
+          </div>
+
+          <div class="mobile-controls-hint">
+            📱 <strong>Mobile:</strong> Left thumb joystick to drive &amp; steer · ⚡ Boost · 🛑 Handbrake
+          </div>
+
+          <div id="menu-best-wrap" class="best-score-pill hidden">
+            🏆 BEST SCORE: <span id="menu-best-score">0</span>
+          </div>
+
+          <button id="btn-start" class="primary-btn">START GAME</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="game-over" class="overlay hidden">
+        <div class="menu-panel gameover-panel">
+          <div class="menu-tag">TIME'S UP!</div>
+          <h2 class="menu-title">ROUND COMPLETE</h2>
+          <div id="go-record-badge" class="record-badge hidden">🏆 NEW HIGH SCORE!</div>
+          <div class="final-score-wrap">
+            <div class="final-score-label">FINAL SCORE</div>
+            <div id="go-score" class="final-score-value">0</div>
+          </div>
+
+          <div class="stats-summary">
+            <div class="summary-box">
+              <div class="summary-label">TOTAL WHACKS</div>
+              <div id="go-hits" class="summary-val">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">BEST COMBO</div>
+              <div id="go-combo" class="summary-val">x1</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">TOP SPEED</div>
+              <div id="go-top-speed" class="summary-val">0 km/h</div>
+            </div>
+          </div>
+
+          <button id="btn-restart" class="primary-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
